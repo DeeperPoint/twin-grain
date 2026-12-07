@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>How to explore the MarketForge Digital Twin — Visitor Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --ink:#1a1a17; --ink-2:#3c3c38; --ink-3:#6e6e66; --ink-4:#a5a59c; --ink-5:#c7c3b5;
+      --paper:#f7f5ef; --paper-2:#efece3; --paper-3:#e6e2d5; --paper-4:#dcd7c5;
+      --line:#d6d1c2; --line-2:#c4beab;
+      --accent:#c2410c; --accent-soft:#fde4cf; --accent-ink:#7a2808;
+      --ok:#1f6b42; --ok-soft:#d6ebdc; --warn:#a76b13; --warn-soft:#f4e3c4;
+      --miss:#8c2a1a; --miss-soft:#ecd3ce; --info:#1f4b6b; --info-soft:#d4e2ee;
+      --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+      --sans:'Inter',system-ui,-apple-system,Segoe UI,Helvetica,sans-serif;
+      --serif:'Source Serif 4','Source Serif Pro',Georgia,serif;
+    }
+    *,*:before,*:after{box-sizing:border-box;}
+    html,body{margin:0;padding:0;}
+    body{
+      font-family:var(--sans); color:var(--ink); line-height:1.55;
+      background:#e8e3d2;
+      background-image:radial-gradient(circle at 20% 0%, #efebdc 0%, #e3ddc8 60%, #dad3ba 100%);
+      background-attachment:fixed;
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+    .wrap{max-width:1000px; margin:0 auto; padding:40px 22px 90px;}
+
+    /* blueprint grid panels */
+    .grid-bg{
+      background-image:
+        linear-gradient(rgba(26,26,23,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,26,23,0.035) 1px, transparent 1px);
+      background-size:28px 28px;
+    }
+
+    .mono-lbl{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3);}
+    .accent{color:var(--accent);}
+
+    /* ---- hero ---- */
+    .hero{
+      background:var(--paper); border:1px solid var(--line);
+      border-radius:4px; padding:38px 38px 34px; position:relative; overflow:hidden;
+      box-shadow:0 1px 0 #fff inset, 0 18px 40px -28px rgba(26,26,23,.5);
+    }
+    .hero:before{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(26,26,23,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,26,23,0.03) 1px, transparent 1px);
+      background-size:28px 28px; pointer-events:none;
+    }
+    .hero .badge{
+      display:inline-flex; align-items:center; gap:8px; position:relative;
+      font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+      color:var(--accent-ink); background:var(--accent-soft); border:1px solid #f0c39e;
+      padding:5px 10px; border-radius:3px; margin-bottom:18px;
+    }
+    .hero h1{
+      position:relative; font-family:var(--serif); font-weight:600;
+      font-size:clamp(30px,5vw,46px); line-height:1.08; margin:0 0 14px; letter-spacing:-.01em;
+    }
+    .hero p.lede{position:relative; font-size:18px; color:var(--ink-2); max-width:62ch; margin:0 0 26px;}
+    .cta-row{position:relative; display:flex; flex-wrap:wrap; gap:12px; align-items:center;}
+
+    .btn{
+      display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+      font-family:var(--sans); font-weight:600; font-size:15px; text-decoration:none;
+      padding:12px 20px; border-radius:3px; border:1px solid var(--line-2); color:var(--ink);
+      background:var(--paper-2); transition:transform .08s ease, box-shadow .15s ease;
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 6px 16px -10px rgba(26,26,23,.5);}
+    .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+    .btn.primary:hover{box-shadow:0 8px 20px -10px rgba(194,65,12,.7);}
+    .btn .k{font-family:var(--mono); font-size:12px; opacity:.8;}
+
+    .hint{position:relative; margin-top:16px; font-size:13px; color:var(--ink-3);}
+    .hint code{font-family:var(--mono); background:var(--paper-3); padding:2px 6px; border-radius:3px; font-size:12px;}
+
+    /* ---- section scaffolding ---- */
+    section{margin-top:46px;}
+    .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:18px;}
+    .sec-head .num{
+      font-family:var(--mono); font-size:12px; color:#fff; background:var(--ink);
+      width:30px; height:30px; border-radius:3px; display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+    }
+    .sec-head h2{font-family:var(--serif); font-weight:600; font-size:26px; margin:0; letter-spacing:-.01em;}
+    .sec-head .sub{font-size:14px; color:var(--ink-3);}
+
+    .card{background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:22px 24px;}
+    .card + .card{margin-top:14px;}
+
+    /* ---- persona cards ---- */
+    .persona-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+    .persona{
+      background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:20px; position:relative;
+    }
+    .persona .av{
+      width:42px; height:42px; border-radius:3px; display:flex; align-items:center; justify-content:center;
+      font-family:var(--mono); font-weight:600; font-size:15px; color:#fff; margin-bottom:14px;
+    }
+    .persona h3{font-size:17px; margin:0 0 2px;}
+    .persona .role{font-size:13px; color:var(--ink-3); margin-bottom:12px;}
+    .persona p{font-size:14px; color:var(--ink-2); margin:0;}
+    .persona .tag{position:absolute; top:18px; right:18px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-4);}
+
+    /* ---- annotated interface diagram ---- */
+    .ui-map{
+      border:1px solid var(--line); border-radius:5px; overflow:hidden; background:var(--paper);
+      box-shadow:0 14px 34px -26px rgba(26,26,23,.55);
+    }
+    .ui-chrome{display:flex; align-items:center; gap:8px; padding:9px 12px; background:var(--paper-3); border-bottom:1px solid var(--line); font-family:var(--mono); font-size:11px; color:var(--ink-3);}
+    .ui-dots{display:flex; gap:5px;}
+    .ui-dots i{width:9px; height:9px; border-radius:50%; background:var(--line-2); display:block;}
+    .ui-url{flex:1; background:var(--paper); border:1px solid var(--line); border-radius:3px; padding:3px 9px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .ui-body{display:grid; grid-template-columns:150px 1fr; min-height:200px;}
+    .ui-side{background:var(--paper-2); border-right:1px solid var(--line); padding:14px 12px; font-size:12px;}
+    .ui-side .si{display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:3px; color:var(--ink-2); margin-bottom:2px;}
+    .ui-side .si.on{background:var(--accent-soft); color:var(--accent-ink); font-weight:600;}
+    .ui-side .si .d{font-family:var(--mono); font-size:10px; color:var(--ink-4);}
+    .ui-main{padding:18px;}
+    .ui-main .lbl{font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px;}
+    .ui-main h4{font-family:var(--serif); font-size:22px; margin:0 0 6px;}
+    .ui-main .tabs{display:flex; gap:14px; margin:14px 0 16px; border-bottom:1px solid var(--line); padding-bottom:8px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--ink-3); flex-wrap:wrap;}
+    .ui-main .tabs b{color:var(--ink); border-bottom:2px solid var(--accent); padding-bottom:6px; margin-bottom:-9px; font-weight:600;}
+    .ui-skel{height:9px; background:var(--paper-3); border-radius:2px; margin-bottom:9px;}
+    .ui-foot{display:flex; align-items:center; gap:10px; padding:8px 14px; background:var(--ink); color:var(--ink-5); font-family:var(--mono); font-size:10px; letter-spacing:.06em;}
+    .ui-foot .dot{width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); display:inline-block;}
+
+    /* callout pins */
+    .pins{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+    .pin{display:flex; gap:12px; align-items:flex-start; font-size:14px;}
+    .pin .p{flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff; font-family:var(--mono); font-size:11px; display:flex; align-items:center; justify-content:center;}
+    .pin b{display:block;}
+    .pin span{color:var(--ink-2);}
+
+    /* ---- journey steps ---- */
+    .journey{position:relative; margin-top:6px;}
+    .step{
+      display:grid; grid-template-columns:64px 1fr; gap:20px; padding:22px 0; border-top:1px dashed var(--line-2);
+    }
+    .step:first-child{border-top:none;}
+    .step .stepno{
+      font-family:var(--mono); font-weight:600; font-size:13px; color:var(--accent-ink);
+      background:var(--accent-soft); border:1px solid #f0c39e; border-radius:4px;
+      width:54px; height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; gap:3px;
+    }
+    .step .stepno small{font-size:9px; color:var(--ink-3); letter-spacing:.06em;}
+    .step h3{font-family:var(--serif); font-size:21px; margin:2px 0 4px;}
+    .step .what{font-size:15px; color:var(--ink-2); margin:0 0 12px; max-width:64ch;}
+    .step .do{
+      display:inline-flex; gap:9px; align-items:flex-start; font-size:14px; background:var(--paper); border:1px solid var(--line);
+      border-left:3px solid var(--accent); border-radius:3px; padding:10px 14px; color:var(--ink); max-width:64ch;
+    }
+    .step .do b{font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:2px;}
+    .step .mini{margin-top:14px;}
+
+    /* mini screen mock */
+    .mini-mock{border:1px solid var(--line); border-radius:4px; overflow:hidden; background:var(--paper); max-width:380px;}
+    .mini-mock .mh{padding:8px 12px; background:var(--paper-2); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;}
+    .mini-mock .mh .t{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--accent);}
+    .mini-mock .mh .badge2{font-family:var(--mono); font-size:9px; padding:2px 6px; border-radius:2px;}
+    .mini-mock .mb{padding:12px 14px;}
+    .mini-mock .bar{height:8px; border-radius:2px; background:var(--paper-3); margin-bottom:8px;}
+    .row-flex{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+    .chip{font-family:var(--mono); font-size:10px; padding:3px 7px; border-radius:2px; white-space:nowrap;}
+    .chip.ok{background:var(--ok-soft); color:var(--ok);}
+    .chip.warn{background:var(--warn-soft); color:var(--warn);}
+    .chip.miss{background:var(--miss-soft); color:var(--miss);}
+    .chip.info{background:var(--info-soft); color:var(--info);}
+
+    /* ---- legend ---- */
+    .legend{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+    .leg{display:flex; gap:12px; align-items:flex-start; background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:14px 16px;}
+    .leg .sw{flex:0 0 auto; width:18px; height:18px; border-radius:3px; margin-top:2px;}
+    .leg b{display:block; font-size:14px;}
+    .leg span{font-size:13px; color:var(--ink-2);}
+
+    /* ---- nav cheatsheet ---- */
+    .keys{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;}
+    .keyrow{display:flex; gap:12px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:12px 14px; font-size:14px;}
+    .kbd{font-family:var(--mono); font-size:12px; background:var(--paper-3); border:1px solid var(--line-2); border-bottom-width:2px; border-radius:3px; padding:2px 8px; color:var(--ink); white-space:nowrap;}
+    .keyrow span{color:var(--ink-2);}
+
+    /* tips */
+    .tips{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+    .tip{background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:18px 20px;}
+    .tip h4{margin:0 0 6px; font-size:16px; display:flex; align-items:center; gap:8px;}
+    .tip p{margin:0; font-size:14px; color:var(--ink-2);}
+    .glyph{font-family:var(--serif); color:var(--accent);}
+
+    footer.end{margin-top:60px; text-align:center; padding:40px 20px; background:var(--paper); border:1px solid var(--line); border-radius:4px;}
+    footer.end h2{font-family:var(--serif); font-weight:600; font-size:26px; margin:0 0 8px;}
+    footer.end p{color:var(--ink-3); font-size:14px; margin:0 0 22px;}
+    .foot-note{margin-top:34px; text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--ink-4); text-transform:uppercase;}
+
+    @media (max-width:720px){
+      .persona-grid{grid-template-columns:1fr;}
+      .ui-body{grid-template-columns:1fr;}
+      .ui-side{display:none;}
+      .pins,.legend,.tips{grid-template-columns:1fr;}
+      .step{grid-template-columns:1fr; gap:10px;}
+      .step .stepno{flex-direction:row; width:auto; height:auto; padding:6px 12px; gap:8px; align-self:flex-start;}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="badge">◆ Visitor guide · no technical knowledge needed</div>
+    <h1>How to explore the<br>MarketForge Digital&nbsp;Twin</h1>
+    <p class="lede">This is a hands-on <b>simulation of a manufacturing capacity marketplace</b> — a place where machine shops with spare capacity get matched to buyers who need parts made. You'll step into a real participant's shoes and watch the platform find matches and assemble a deal. Everything you see is a realistic sandbox; nothing here is a real company or a real transaction.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="index.html">▶ Launch the demo</a>
+      <a class="btn" href="#journey">See the 7-step tour ↓</a>
+    </div>
+    <div class="hint">Takes about <b>2 minutes</b> to read &middot; the demo itself is read-only — you can't break anything, so click freely.</div>
+  </header>
+
+  <!-- ================= 1. GETTING IN ================= -->
+  <section id="getin">
+    <div class="sec-head">
+      <div class="num">1</div>
+      <div>
+        <h2>Getting in — two clicks</h2>
+        <div class="sub">From the welcome screen to your seat in the market.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <p style="margin:0 0 4px;"><b class="accent">Step A.</b> On the welcome page, click <span class="kbd">Try live demo →</span>. There's no sign-up, no password — the demo assigns you an identity automatically.</p>
+      <p style="margin:0;"><b class="accent">Step B.</b> Choose <b>which seat you're taking</b>. Each seat is a different kind of participant and sees the market from their own side — different matches, different scores, different deals. Pick one to start:</p>
+    </div>
+
+    <div class="persona-grid">
+      <div class="persona">
+        <div class="tag">Supply side</div>
+        <div class="av" style="background:var(--accent);">JM</div>
+        <h3>Joana Mendes</h3>
+        <div class="role">Ops lead · Ardent Precision</div>
+        <p>Runs a machine shop with <b>idle CNC capacity</b>. She wants to sell that spare time without tipping off competitors.</p>
+      </div>
+      <div class="persona">
+        <div class="tag">Demand side</div>
+        <div class="av" style="background:var(--info);">LP</div>
+        <h3>Lena Park</h3>
+        <div class="role">Procurement · Helios Aero</div>
+        <p>Needs precision parts machined <b>fast and to spec</b>. She's hunting for a qualified shop with the right certifications.</p>
+      </div>
+      <div class="persona">
+        <div class="tag">Facilitator</div>
+        <div class="av" style="background:var(--ok);">DV</div>
+        <h3>Dmitri Volkov</h3>
+        <div class="role">Metrology lead · Meridian</div>
+        <p>An independent <b>inspector</b> who verifies that a shop can actually hit the tolerances it claims.</p>
+      </div>
+    </div>
+    <p style="font-size:13px; color:var(--ink-3); margin-top:12px;">◆ Tip: you can come back and switch seats any time from the sidebar — it's the best way to see how the same deal looks from both sides.</p>
+  </section>
+
+  <!-- ================= 2. THE LAY OF THE LAND ================= -->
+  <section id="layout">
+    <div class="sec-head">
+      <div class="num">2</div>
+      <div>
+        <h2>The lay of the land</h2>
+        <div class="sub">Four things to know about the screen before you start clicking.</div>
+      </div>
+    </div>
+
+    <div class="ui-map">
+      <div class="ui-chrome">
+        <div class="ui-dots"><i></i><i></i><i></i></div>
+        <div class="ui-url">twin.marketforge.sim · MarketForge — Digital Twin</div>
+      </div>
+      <div class="ui-body grid-bg">
+        <div class="ui-side">
+          <div class="si on">◧ <span>Overview</span></div>
+          <div class="si">◳ <span>Profile</span></div>
+          <div class="si">◰ <span>Dashboard</span></div>
+          <div class="si">◱ <span>Match</span></div>
+          <div class="si">◆ <span>Deal</span></div>
+          <div style="margin-top:18px; border-top:1px solid var(--line); padding-top:12px;" class="si"><span class="d">⇄ Switch seat</span></div>
+        </div>
+        <div class="ui-main">
+          <div class="lbl">§ 01 · Overview</div>
+          <h4>Market-wide twin state</h4>
+          <div class="tabs"><b>SUMMARY</b><span>MARKET TOPOLOGY</span><span>PIPELINE</span></div>
+          <div class="ui-skel" style="width:90%"></div>
+          <div class="ui-skel" style="width:75%"></div>
+          <div class="ui-skel" style="width:82%"></div>
+        </div>
+      </div>
+      <div class="ui-foot"><span class="dot"></span> TWIN LIVE <span>|</span> SIM-4F82A <span>|</span> ARDENT · Joana Mendes <span>|</span> 12,478 entities</div>
+    </div>
+
+    <div class="pins">
+      <div class="pin"><div class="p">1</div><div><b>Left sidebar = the map.</b> <span>Jump between the seven sections of your journey at any time. The highlighted item is where you are now.</span></div></div>
+      <div class="pin"><div class="p">2</div><div><b>Sub-tabs = deeper detail.</b> <span>Most screens have tabs (e.g. <i>Summary / Topology / Pipeline</i>). They re-slice the <i>same</i> screen — click them to drill in.</span></div></div>
+      <div class="pin"><div class="p">3</div><div><b>Top-right buttons = actions.</b> <span>Things you can "do" on this screen — like <i>Open top match</i> or <i>Request reveal</i>. They move the story forward.</span></div></div>
+      <div class="pin"><div class="p">4</div><div><b>Bottom bar = you-are-here.</b> <span>Always shows who you're logged in as and that the simulation is live. A green dot means the twin is running.</span></div></div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div class="mono-lbl" style="margin-bottom:10px;">Moving around — the only shortcuts you need</div>
+      <div class="keys">
+        <div class="keyrow"><span class="kbd">→</span><span>Next screen</span></div>
+        <div class="keyrow"><span class="kbd">←</span><span>Previous screen</span></div>
+        <div class="keyrow"><span class="kbd">1</span>–<span class="kbd">7</span><span>Jump straight to a section</span></div>
+        <div class="keyrow"><span class="kbd">↺ restart</span><span>Start over (bottom bar)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. THE JOURNEY ================= -->
+  <section id="journey">
+    <div class="sec-head">
+      <div class="num">3</div>
+      <div>
+        <h2>Your 7-step journey</h2>
+        <div class="sub">Follow these in order the first time — they tell one continuous story.</div>
+      </div>
+    </div>
+
+    <div class="journey">
+
+      <!-- STEP 1 -->
+      <div class="step">
+        <div class="stepno">01<small>OVERVIEW</small></div>
+        <div>
+          <h3>Overview — the whole market at a glance</h3>
+          <p class="what">A bird's-eye view of the entire marketplace: how many participants, where the activity is, what's flowing through the deal pipeline. Think of it as the control room.</p>
+          <div class="do"><div><b>What to do</b>Skim it, then hit <span class="kbd">→</span> or click <b>Profile</b> in the sidebar. Try the <i>Market Topology</i> tab to see who's connected to whom.</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="stepno">02<small>ROLE</small></div>
+        <div>
+          <h3>Role — confirm your side of the market</h3>
+          <p class="what">A quick confirmation of which side you're playing — supply (a shop), demand (a buyer), or a facilitator (an inspector). This frames everything that follows.</p>
+          <div class="do"><div><b>What to do</b>Confirm your seat (or change it), then continue. The whole demo reshapes itself around this choice.</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="stepno">03<small>PROFILE</small></div>
+        <div>
+          <h3>Profile — your company's "trading card"</h3>
+          <p class="what">Everything the platform knows about you: your capabilities, your equipment, and your certifications. This is what the matching engine reads when it looks for a fit. One tab — <b>CommonContext</b> — is special: it's the <i>rulebook</i> (the real industry standards and contract terms) the platform uses to keep answers trustworthy and sourced.</p>
+          <div class="mini">
+            <div class="mini-mock">
+              <div class="mh"><span class="t">§ 03 · PROFILE</span><span class="badge2 chip ok">AS9100 ✓</span></div>
+              <div class="mb">
+                <div class="row-flex"><span class="chip info">CAPABILITIES</span><span class="chip">EQUIPMENT · 6</span><span class="chip">CERTS · 6</span></div>
+                <div class="bar" style="width:92%"></div>
+                <div class="bar" style="width:70%"></div>
+                <div class="row-flex" style="margin-top:6px;"><span class="chip ok">CommonContext · sourced</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="do" style="margin-top:14px;"><div><b>What to do</b>Click through the tabs — especially <b>Certifications</b> and <b>CommonContext</b> — to see what makes a participant credible.</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step">
+        <div class="stepno">04<small>DASHBOARD</small></div>
+        <div>
+          <h3>Dashboard — your matches, scored</h3>
+          <p class="what">The heart of the platform. It shows the other side of the market ranked by how well they fit you, each with a confidence score. Green means strong fit, amber means partial, red means a gap.</p>
+          <div class="mini">
+            <div class="mini-mock">
+              <div class="mh"><span class="t">§ 04 · DASHBOARD</span><span class="badge2 chip info">6 matches</span></div>
+              <div class="mb">
+                <div class="row-flex"><span class="chip ok">94 · strong</span><div class="bar" style="flex:1; width:auto; margin:0;"></div></div>
+                <div class="row-flex"><span class="chip warn">71 · partial</span><div class="bar" style="flex:1; width:auto; margin:0;"></div></div>
+                <div class="row-flex"><span class="chip miss">48 · gap</span><div class="bar" style="flex:1; width:auto; margin:0;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="do" style="margin-top:14px;"><div><b>What to do</b>Click your <b>top match</b> (or the "Open top match →" button, top-right) to see why it scored well.</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step">
+        <div class="stepno">05<small>MATCH</small></div>
+        <div>
+          <h3>Match report — why this pairing works</h3>
+          <p class="what">A side-by-side comparison of what you need versus what the other side offers, line by line. The <b>Provenance</b> tab is the trust feature: it shows the source behind every claim, so a match isn't a black box — it's evidence you can check.</p>
+          <div class="do"><div><b>What to do</b>Read the <i>Comparison</i>, peek at <i>Provenance</i>, then click <b>Request reveal →</b> to take the next step.</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="step">
+        <div class="stepno">06<small>REVEAL</small></div>
+        <div>
+          <h3>Identity reveal — both sides agree to unmask</h3>
+          <p class="what">Up to now, the two sides have stayed anonymous — that's deliberate, so nobody tips their hand. Here, the platform asks <b>both</b> parties to opt in before revealing who's who. Neither side is exposed unless the other agrees too.</p>
+          <div class="do"><div><b>What to do</b>Accept the mutual reveal to continue to the deal. (This is the moment the marketplace's "confidential by default" promise pays off.)</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 7 -->
+      <div class="step">
+        <div class="stepno">07<small>DEAL</small></div>
+        <div>
+          <h3>Deal — the auto-assembled agreement</h3>
+          <p class="what">The finish line. The platform drafts the deal for you: a plain-language <b>brief</b>, the <b>clauses</b> (pulled from real contract templates), the <b>approvals</b> needed, and a <b>risk register</b>. This is the deliverable a real sponsor would hand to their legal and finance teams.</p>
+          <div class="mini">
+            <div class="mini-mock">
+              <div class="mh"><span class="t">§ 07 · DEAL</span><span class="badge2 chip ok">ready</span></div>
+              <div class="mb">
+                <div class="row-flex"><span class="chip">BRIEF</span><span class="chip">CLAUSES · 10</span><span class="chip">APPROVALS · 5</span><span class="chip warn">RISK · 5</span></div>
+                <div class="bar" style="width:88%"></div>
+                <div class="bar" style="width:64%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="do" style="margin-top:14px;"><div><b>What to do</b>Browse the tabs. When you're done, use <b>↺ restart</b> (bottom bar) and try the journey again as a <b>different seat</b> — the same deal looks completely different from the other side.</div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 4. READING THE COLORS ================= -->
+  <section id="colors">
+    <div class="sec-head">
+      <div class="num">4</div>
+      <div>
+        <h2>Reading the colors</h2>
+        <div class="sub">The whole app speaks in four status colors. Once you know them, every screen reads instantly.</div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="leg"><span class="sw" style="background:var(--ok);"></span><div><b>Green — strong / met</b><span>A requirement is fully satisfied, a score is high, or a check passed.</span></div></div>
+      <div class="leg"><span class="sw" style="background:var(--warn);"></span><div><b>Amber — partial / attention</b><span>A close-but-not-perfect fit, or something worth a second look.</span></div></div>
+      <div class="leg"><span class="sw" style="background:var(--miss);"></span><div><b>Red — gap / missing</b><span>A requirement isn't met, or a needed piece of information is absent.</span></div></div>
+      <div class="leg"><span class="sw" style="background:var(--info);"></span><div><b>Blue — informational</b><span>Neutral context or a count — nothing good or bad, just facts.</span></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 5. GOOD TO KNOW ================= -->
+  <section id="tips">
+    <div class="sec-head">
+      <div class="num">5</div>
+      <div>
+        <h2>Good to know</h2>
+        <div class="sub">A few small things that make the demo click.</div>
+      </div>
+    </div>
+    <div class="tips">
+      <div class="tip"><h4><span class="glyph">◆</span> You can't break it</h4><p>The demo is read-only. Click any button, open any tab — nothing is saved and nothing is sent anywhere. Explore fearlessly.</p></div>
+      <div class="tip"><h4><span class="glyph">⇄</span> Switch seats to learn fastest</h4><p>The single most revealing thing you can do is run the journey as a shop, then again as a buyer. The same match, seen from both sides, is the "aha" moment.</p></div>
+      <div class="tip"><h4><span class="glyph">◧</span> CommonContext = the trust layer</h4><p>Wherever you see "CommonContext" or "Provenance," that's the platform showing its sources — the real standards and contracts behind a claim. It's why answers here are citeable, not guesses.</p></div>
+      <div class="tip"><h4><span class="glyph">↺</span> Lost? Just restart</h4><p>The <b>↺ restart</b> link in the bottom bar returns you to the welcome screen with a clean slate. No harm done.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= END ================= -->
+  <footer class="end">
+    <h2>That's the whole tour.</h2>
+    <p>Seven screens, one continuous story: market → you → matches → evidence → reveal → deal.</p>
+    <a class="btn primary" href="index.html">▶ Launch the demo and try it yourself</a>
+  </footer>
+
+  <div class="foot-note">MarketForge — Digital Twin · Visitor Guide</div>
+
+</div>
+</body>
+</html>

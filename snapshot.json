@@ -1,0 +1,16 @@
+{
+  "source_api": "http://127.0.0.1:18000",
+  "marketplace": "GrainPlaza",
+  "files": 128,
+  "static_only": [
+    "POST /api/search",
+    "POST /api/admin/showcase/run",
+    "POST /api/deals"
+  ],
+  "session": {
+    "tier": "participant",
+    "participant_type": "producer",
+    "email": "synthetic+cs-demo-producer-047@population.local",
+    "note": "Every visitor browses as this participant. The operator console stays shut."
+  }
+}
